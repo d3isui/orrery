@@ -1,0 +1,72 @@
+{
+  "name": "orrery",
+  "productName": "Orrery",
+  "version": "2.3.0",
+  "description": "A self-playing generative modular instrument laid out as a graphic score: 57 parameters, 8 levels, 4 sample slots, 4 scenes, no cables.",
+  "main": "main.js",
+  "author": "d3isui",
+  "license": "MIT",
+  "homepage": "https://github.com/d3isui/orrery",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/d3isui/orrery.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage deb --publish never",
+    "dist:win": "electron-builder --win portable zip --x64 --publish never",
+    "dist": "electron-builder --linux AppImage deb --win portable zip --x64 --publish never",
+    "dist:win-installer": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.orrery.synth",
+    "productName": "Orrery",
+    "files": [
+      "main.js",
+      "src/**/*",
+      "build/icon.png",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "build/icon.png",
+      "maintainer": "d3isui <d3isui@users.noreply.github.com>",
+      "synopsis": "Generative modular synthesizer"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "Orrery-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Orrery-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Orrery-Portable-${version}.${ext}"
+    },
+    "appImage": {
+      "artifactName": "Orrery-${version}-x86_64.${ext}"
+    },
+    "deb": {
+      "artifactName": "orrery_${version}_amd64.${ext}"
+    }
+  }
+}

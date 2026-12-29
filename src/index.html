@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:" />
+  <title>Orrery</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="mast">
+      <div class="brand"><span class="wordmark">Orrery</span><span class="edition">No.&thinsp;1</span></div>
+
+      <div class="transport">
+        <button id="play" class="play" aria-label="Play (Space)" aria-pressed="false" title="Play / Stop — Space">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5" /></svg>
+          <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" /></svg>
+        </button>
+        <div class="ro"><span id="bpm" class="ro-v">84</span><span class="ro-k">bpm</span></div>
+        <div class="ro"><span id="pos" class="ro-v">001·1</span><span class="ro-k">bar</span></div>
+        <div class="ro chord"><span id="chordRO" class="ro-v it">—</span><span id="key" class="ro-k nocase">D Dorian</span></div>
+      </div>
+
+      <nav class="acts" aria-label="Actions">
+        <div class="chance-grp"><button id="rand" class="tb" title="Roll the parameters — R. Temp sets how far.">Chance</button><div id="tempCell"></div></div>
+        <button id="hold" class="tb" aria-pressed="false" title="Freeze patterns and harmony — H">Still</button>
+        <button id="rec" class="tb" aria-pressed="false" title="Record output to WAV"><i class="recdot" aria-hidden="true"></i><span id="recLabel">Record</span></button>
+        <button id="stageBtn" class="tb" title="Full-screen painting — V">Stage</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="save" class="tb" title="Save patch — Ctrl+S">Save</button>
+        <button id="open" class="tb" title="Open patch — Ctrl+O">Open</button>
+        <button id="theme" class="tb" title="Switch between Day and Night">Night</button>
+        <button id="guideBtn" class="tb" title="The guide and the tour — G">Guide</button>
+      </nav>
+    </header>
+
+    <main class="body">
+      <aside class="wall">
+        <figure id="visCard" class="painting vis-card" aria-label="Visualizer" tabindex="-1">
+          <canvas id="vis" aria-hidden="true"></canvas>
+          <div class="stage-hud" aria-hidden="true">
+            <div class="hud-l"><span id="hudChord" class="hud-chord">—</span><span id="hudKey" class="hud-key"></span></div>
+            <div class="hud-r"><span id="hudTempo"></span><span id="hudBar"></span></div>
+          </div>
+          <div id="hudParam" class="hud-param" aria-hidden="true"></div>
+          <button id="workBtn" class="work-btn tb" title="Change the work — W">Field</button>
+          <button id="stageExit" class="stage-exit tb" title="Back to the score — Esc">Exit stage</button>
+        </figure>
+        <div id="info" class="label" aria-live="polite"></div>
+        <section class="scenes" aria-label="Scenes">
+          <div class="sc-head"><h2>Scenes</h2><button id="scStore" class="tb small" aria-pressed="false" title="Next scene you click is overwritten with the current patch">Store</button></div>
+          <div id="scenes" class="sc-row"></div>
+          <div class="sc-foot"><div id="morphCell"></div><p class="hint">Click an empty scene to store the patch, a stored one to glide to it. Shift-click overwrites.</p></div>
+        </section>
+      </aside>
+
+      <section id="score" class="score" aria-label="Score"></section>
+    </main>
+  </div>
+
+  <!-- Voice editor (all 8 voices) -->
+  <div id="editor" class="editor" hidden>
+    <div class="ed-panel" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+      <header class="ed-head">
+        <h2 id="edTitle" class="ed-h">Sound</h2>
+        <div id="edTabs" class="ed-tabs" role="tablist" aria-label="Voice"></div>
+        <div class="ed-actions">
+          <button id="edAudition" class="tb" title="Hear this voice once — Enter">Audition
+          </button>
+          <button id="edReset" class="tb" title="Reset every sound setting on this voice">Reset
+          </button>
+          <button id="edClose" class="tb" aria-label="Close editor" title="Close — Esc">Close
+          </button>
+        </div>
+      </header>
+      <div class="ed-src">
+        <span class="lbl">Source</span>
+        <div id="edSrc" class="seg src" role="radiogroup" aria-label="Sound source"></div>
+        <div class="ed-file"><span id="edName" class="ed-name"></span><span id="edDur" class="ed-dur"></span></div>
+        <button id="edImport" class="tb" title="Import an audio file for this voice">Import sample
+        </button>
+        <button id="edFactory" class="tb" title="Go back to this voice's factory sample">Factory sample
+        </button>
+      </div>
+      <div class="ed-wave-wrap">
+        <canvas id="edWave" class="ed-wave" aria-label="Envelope and waveform. Use the sliders for keyboard control."></canvas>
+        <div class="ed-legend" aria-hidden="true">
+          <span class="lg-trim-row"><i class="lg-trim"></i>Drag S and E to trim</span>
+          <span><i class="lg-env"></i>Drag the dots to shape the envelope</span>
+          <span><i class="lg-play"></i>Playheads show live notes</span>
+        </div>
+      </div>
+      <div class="ed-groups">
+        <section class="ed-group" aria-label="Envelope"><h3>Envelope</h3><div id="gEnv" class="ed-sliders"></div></section>
+        <section class="ed-group" aria-label="Filter">
+          <div class="ed-ghead"><h3>Filter</h3><div id="edFtype" class="seg mini" role="radiogroup" aria-label="Filter type"></div></div>
+          <canvas id="edResp" class="ed-resp" aria-hidden="true"></canvas>
+          <div id="gFilter" class="ed-sliders"></div>
+        </section>
+        <section class="ed-group" aria-label="Effects"><h3>Effects</h3><div id="gFx" class="ed-sliders"></div></section>
+        <section class="ed-group" aria-label="Mix and pitch"><h3>Mix &amp; pitch</h3><div id="gMix" class="ed-sliders"></div></section>
+      </div>
+      <footer class="ed-foot">
+        <div id="edModeWrap" class="ed-mode"><span class="lbl">Play mode</span><div id="edMode" class="seg" role="radiogroup" aria-label="Play mode"></div></div>
+        <p id="edHint" class="ed-hint"></p>
+      </footer>
+    </div>
+  </div>
+
+  <input type="file" id="fileSample" accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff,.m4a" hidden />
+  <input type="file" id="filePatch" accept=".json,application/json" hidden />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="params.js"></script>
+  <script src="engine.js"></script>
+  <script src="controls.js"></script>
+  <script src="plates.js"></script>
+  <script src="visualizer.js"></script>
+  <script src="canvas.js"></script>
+  <script src="ui.js"></script>
+  <script src="editor.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>
